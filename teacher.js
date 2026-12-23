@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', async function() {
-    // Verify Supabase session
     const session = await auth.getSession();
     if (!session) {
         window.location.href = 'index.html';
@@ -19,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const subjectSelect = document.getElementById('subject');
     const dueDateInput = document.getElementById('due-date');
     const pdfList = document.getElementById('pdf-list');
+    const fileCount = document.getElementById('file-count');
     const searchInput = document.getElementById('search-files');
     const filterSubject = document.getElementById('filter-subject');
     const logoutBtn = document.getElementById('logout-btn');
@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             .order('created_at', { ascending: false });
 
         if (error) {
+            fileCount.textContent = 'Error loading assignments';
             showAlert(`Failed to load files: ${error.message}`, 'error');
             return;
         }
@@ -94,7 +95,6 @@ document.addEventListener('DOMContentLoaded', async function() {
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
             const filePath = `${Date.now()}_${safeName}`;
 
-            // 1. Upload PDF to Supabase Storage
             const { error: uploadError } = await sb.storage
                 .from('homework-pdfs')
                 .upload(filePath, file, { contentType: 'application/pdf' });
@@ -104,12 +104,10 @@ document.addEventListener('DOMContentLoaded', async function() {
                 continue;
             }
 
-            // 2. Get public URL
             const { data: urlData } = sb.storage
                 .from('homework-pdfs')
                 .getPublicUrl(filePath);
 
-            // 3. Save metadata to homework table
             const { error: dbError } = await sb.from('homework').insert({
                 name: file.name,
                 subject,
@@ -142,45 +140,49 @@ document.addEventListener('DOMContentLoaded', async function() {
             return matchesSearch && matchesSubject;
         });
 
+        fileCount.textContent = `${filteredFiles.length} ${filteredFiles.length === 1 ? 'file' : 'files'} uploaded`;
+
         if (filteredFiles.length === 0) {
             pdfList.innerHTML = `
-                <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                    <i class="fas fa-file-pdf text-4xl mb-2"></i>
-                    <p>No homework files uploaded yet</p>
+                <div class="text-center py-12 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                    <i class="fas fa-folder-open text-4xl mb-3 opacity-50"></i>
+                    <p class="font-medium text-sm">No homework files uploaded yet</p>
                 </div>
             `;
             return;
         }
 
         pdfList.innerHTML = filteredFiles.map(file => `
-            <div class="pdf-card bg-white dark:bg-gray-700 rounded-md shadow-sm p-4 border-l-4 ${getSubjectBorder(file.subject)} transition hover:shadow-md">
-                <div class="flex justify-between items-start">
+            <article class="pdf-card bg-slate-50 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 border-l-4 ${getSubjectBorder(file.subject)} rounded-xl p-4 shadow-sm hover:shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div class="flex-1 min-w-0">
-                        <h3 class="text-lg font-medium text-gray-800 dark:text-white truncate">${escapeHtml(file.name)}</h3>
-                        <div class="flex flex-wrap gap-2 mt-2 text-xs">
-                            <span class="px-2 py-1 rounded-full ${getSubjectBg(file.subject)} text-white">
-                                ${file.subject.toUpperCase()}
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white break-words sm:truncate">${escapeHtml(file.name)}</h3>
+                        <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
+                            <span class="px-2.5 py-0.5 rounded-full font-semibold ${getSubjectBadge(file.subject)}">
+                                ${escapeHtml(file.subject.toUpperCase())}
                             </span>
-                            <span class="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-200">
-                                <i class="far fa-calendar-alt mr-1"></i> ${escapeHtml(file.due_date)}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300">
+                                <i class="far fa-calendar-alt"></i> ${escapeHtml(file.due_date)}
                             </span>
-                            <span class="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-200">
-                                <i class="far fa-clock mr-1"></i> ${escapeHtml(file.upload_date)}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300">
+                                <i class="far fa-clock"></i> ${escapeHtml(file.upload_date)}
                             </span>
                         </div>
                     </div>
-                    <div class="flex space-x-2 ml-4">
+                    <div class="flex items-center gap-2 shrink-0">
                         <a href="${file.file_url}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(file.name)}"
-                           class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md hover:bg-blue-200 dark:hover:bg-blue-800 transition">
+                           class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-blue-500/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white text-xs font-semibold rounded-xl transition">
                             <i class="fas fa-download"></i>
+                            <span class="sm:hidden">Download</span>
                         </a>
-                        <button class="delete-btn px-3 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-md hover:bg-red-200 dark:hover:bg-red-800 transition"
+                        <button class="delete-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-red-500/15 hover:bg-red-600 text-red-600 dark:text-red-400 hover:text-white text-xs font-semibold rounded-xl transition"
                                 data-id="${file.id}" data-path="${escapeHtml(file.file_path)}">
                             <i class="fas fa-trash"></i>
+                            <span class="sm:hidden">Delete</span>
                         </button>
                     </div>
                 </div>
-            </div>
+            </article>
         `).join('');
 
         document.querySelectorAll('.delete-btn').forEach(btn => {
@@ -194,10 +196,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     async function deleteFile(id, filePath) {
         if (!confirm('Are you sure you want to delete this file?')) return;
 
-        // 1. Delete from Storage
         await sb.storage.from('homework-pdfs').remove([filePath]);
-
-        // 2. Delete from Database
         const { error } = await sb.from('homework').delete().eq('id', id);
 
         if (error) {
@@ -219,38 +218,38 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function showAlert(message, type) {
         const alert = document.createElement('div');
-        alert.className = `fixed top-4 right-4 px-4 py-2 rounded-md shadow-md text-white z-50 ${
-            type === 'error' ? 'bg-red-500' : 'bg-green-500'
+        alert.className = `fixed top-4 right-4 left-4 sm:left-auto sm:max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white z-50 flex items-center gap-2.5 ${
+            type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
         }`;
-        alert.textContent = message;
+        alert.innerHTML = `<i class="fas ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
         document.body.appendChild(alert);
 
         setTimeout(() => {
             alert.classList.add('opacity-0', 'transition-opacity', 'duration-300');
             setTimeout(() => alert.remove(), 300);
-        }, 3000);
+        }, 3200);
     }
 
     function getSubjectBorder(subject) {
         const borders = {
-            math: 'border-blue-500',
-            science: 'border-green-500',
-            history: 'border-yellow-500',
-            english: 'border-purple-500',
-            other: 'border-gray-500'
+            math: 'border-l-blue-500',
+            science: 'border-l-emerald-500',
+            history: 'border-l-amber-500',
+            english: 'border-l-purple-500',
+            other: 'border-l-slate-500'
         };
-        return borders[subject] || 'border-gray-500';
+        return borders[subject] || 'border-l-slate-500';
     }
 
-    function getSubjectBg(subject) {
-        const bgs = {
-            math: 'bg-blue-500',
-            science: 'bg-green-500',
-            history: 'bg-yellow-500',
-            english: 'bg-purple-500',
-            other: 'bg-gray-500'
+    function getSubjectBadge(subject) {
+        const badges = {
+            math: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+            science: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+            history: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+            english: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+            other: 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
         };
-        return bgs[subject] || 'bg-gray-500';
+        return badges[subject] || 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
     }
 
     function toggleTheme() {
