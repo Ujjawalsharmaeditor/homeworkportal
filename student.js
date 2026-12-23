@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     const pdfList = document.getElementById('pdf-list');
+    const fileCount = document.getElementById('file-count');
     const searchInput = document.getElementById('search-files');
     const filterSubject = document.getElementById('filter-subject');
     const logoutBtn = document.getElementById('logout-btn');
@@ -39,7 +40,8 @@ document.addEventListener('DOMContentLoaded', async function() {
             .order('created_at', { ascending: false });
 
         if (error) {
-            pdfList.innerHTML = `<p class="text-center py-8 text-red-500">Failed to load homework: ${escapeHtml(error.message)}</p>`;
+            fileCount.textContent = 'Error loading assignments';
+            pdfList.innerHTML = `<p class="text-center py-8 text-red-500 text-sm">Failed to load homework: ${escapeHtml(error.message)}</p>`;
             return;
         }
 
@@ -58,41 +60,45 @@ document.addEventListener('DOMContentLoaded', async function() {
             return matchesSearch && matchesSubject;
         });
 
+        fileCount.textContent = `${filteredFiles.length} ${filteredFiles.length === 1 ? 'assignment' : 'assignments'} available`;
+
         if (filteredFiles.length === 0) {
             pdfList.innerHTML = `
-                <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                    <i class="fas fa-file-pdf text-4xl mb-2"></i>
-                    <p>No homework files available yet</p>
+                <div class="text-center py-12 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                    <i class="fas fa-folder-open text-4xl mb-3 opacity-50"></i>
+                    <p class="font-medium text-sm">No homework files found</p>
+                    <p class="text-xs mt-1">Try changing your search or subject filter.</p>
                 </div>
             `;
             return;
         }
 
         pdfList.innerHTML = filteredFiles.map(file => `
-            <div class="pdf-card bg-white dark:bg-gray-700 rounded-md shadow-sm p-4 border-l-4 ${getSubjectBorder(file.subject)} transition hover:shadow-md">
-                <div class="flex justify-between items-start">
+            <article class="pdf-card bg-slate-50 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 border-l-4 ${getSubjectBorder(file.subject)} rounded-xl p-4 shadow-sm hover:shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex-1 min-w-0">
-                        <h3 class="text-lg font-medium text-gray-800 dark:text-white truncate">${escapeHtml(file.name)}</h3>
-                        <div class="flex flex-wrap gap-2 mt-2 text-xs">
-                            <span class="px-2 py-1 rounded-full ${getSubjectBg(file.subject)} text-white">
-                                ${file.subject.toUpperCase()}
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white break-words sm:truncate">${escapeHtml(file.name)}</h3>
+                        <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
+                            <span class="px-2.5 py-0.5 rounded-full font-semibold ${getSubjectBadge(file.subject)}">
+                                ${escapeHtml(file.subject.toUpperCase())}
                             </span>
-                            <span class="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-200">
-                                <i class="far fa-calendar-alt mr-1"></i> Due: ${escapeHtml(file.due_date)}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300">
+                                <i class="far fa-calendar-alt"></i> Due: ${escapeHtml(file.due_date)}
                             </span>
-                            <span class="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-200">
-                                <i class="far fa-clock mr-1"></i> Posted: ${escapeHtml(file.upload_date)}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300">
+                                <i class="far fa-clock"></i> Posted: ${escapeHtml(file.upload_date)}
                             </span>
                         </div>
                     </div>
-                    <div class="flex space-x-2 ml-4">
+                    <div class="shrink-0">
                         <a href="${file.file_url}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(file.name)}"
-                           class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md hover:bg-blue-200 dark:hover:bg-blue-800 transition">
-                            <i class="fas fa-download"></i> Download
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm transition">
+                            <i class="fas fa-download"></i>
+                            <span>Download</span>
                         </a>
                     </div>
                 </div>
-            </div>
+            </article>
         `).join('');
     }
 
@@ -106,24 +112,24 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function getSubjectBorder(subject) {
         const borders = {
-            math: 'border-blue-500',
-            science: 'border-green-500',
-            history: 'border-yellow-500',
-            english: 'border-purple-500',
-            other: 'border-gray-500'
+            math: 'border-l-blue-500',
+            science: 'border-l-emerald-500',
+            history: 'border-l-amber-500',
+            english: 'border-l-purple-500',
+            other: 'border-l-slate-500'
         };
-        return borders[subject] || 'border-gray-500';
+        return borders[subject] || 'border-l-slate-500';
     }
 
-    function getSubjectBg(subject) {
-        const bgs = {
-            math: 'bg-blue-500',
-            science: 'bg-green-500',
-            history: 'bg-yellow-500',
-            english: 'bg-purple-500',
-            other: 'bg-gray-500'
+    function getSubjectBadge(subject) {
+        const badges = {
+            math: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+            science: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+            history: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+            english: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+            other: 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
         };
-        return bgs[subject] || 'bg-gray-500';
+        return badges[subject] || 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
     }
 
     function toggleTheme() {
