@@ -5,87 +5,149 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Homework Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        body { font-family: 'Inter', sans-serif; }
         .auth-card {
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
         .auth-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
-        .dark .auth-card {
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            transform: translateY(-3px);
         }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 min-h-screen flex items-center justify-center">
-    <div class="w-full max-w-md px-4">
-        <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">
-                <i class="fas fa-book-open mr-2"></i>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200 relative overflow-x-hidden">
+    <!-- Subtle Background Glow -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-500/15 dark:bg-blue-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/15 dark:bg-emerald-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Top Right Theme Toggle -->
+    <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex justify-end">
+        <button id="theme-toggle" aria-label="Toggle theme"
+                class="h-10 w-10 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 shadow-sm backdrop-blur flex items-center justify-center transition">
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:block"></i>
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 flex flex-col justify-center">
+        <div class="text-center mb-8 sm:mb-12">
+            <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 mb-4">
+                <i class="fas fa-book-open text-2xl sm:text-3xl"></i>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">
                 Homework Portal
             </h1>
-            <p class="text-gray-600 dark:text-gray-300">Select your role to continue</p>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                Access, upload, and manage class assignments seamlessly from any device.
+            </p>
         </div>
 
-        <div class="space-y-4">
-            <div class="auth-card bg-white dark:bg-gray-800 rounded-lg p-8 text-center">
-                <div class="flex flex-col items-center">
-                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4">
-                        <i class="fas fa-chalkboard-teacher text-2xl text-blue-600 dark:text-blue-300"></i>
+        <!-- Responsive Two-Column Grid on Tablet/Desktop -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <!-- Teacher Card -->
+            <div class="auth-card bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/30 flex flex-col">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 shrink-0 bg-blue-50 dark:bg-blue-500/15 border border-blue-100 dark:border-blue-500/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chalkboard-teacher text-xl text-blue-600 dark:text-blue-400"></i>
                     </div>
-                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Teacher Login</h2>
-                    <p class="text-gray-600 dark:text-gray-300 mb-4">Upload and manage homework assignments</p>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Teacher Login</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Upload & manage PDFs</p>
+                    </div>
+                </div>
 
-                    <form id="teacher-login-form" class="w-full space-y-4">
-                        <div>
+                <form id="teacher-login-form" class="space-y-4 flex-1 flex flex-col">
+                    <div>
+                        <label for="teacher-email" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Email Address</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                             <input type="email" id="teacher-email"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                                   placeholder="Teacher Email"
+                                   class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 text-slate-900 dark:text-white placeholder-slate-400 transition"
+                                   placeholder="teacher@school.edu"
                                    required>
                         </div>
-                        <div>
+                    </div>
+                    <div>
+                        <label for="teacher-password" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                             <input type="password" id="teacher-password"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                                   placeholder="Password"
+                                   class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 text-slate-900 dark:text-white placeholder-slate-400 transition"
+                                   placeholder="••••••••"
                                    minlength="6"
                                    required>
                         </div>
-                        <div class="flex items-center">
-                            <input type="checkbox" id="remember-me" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600">
-                            <label for="remember-me" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">Remember me</label>
-                        </div>
-                        <button type="submit" id="login-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200">
-                            Login
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <div class="auth-card bg-white dark:bg-gray-800 rounded-lg p-8 text-center cursor-pointer hover:shadow-md">
-                <div class="flex flex-col items-center">
-                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mb-4">
-                        <i class="fas fa-user-graduate text-2xl text-green-600 dark:text-green-300"></i>
                     </div>
-                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Student Access</h2>
-                    <p class="text-gray-600 dark:text-gray-300 mb-4">View and download homework assignments</p>
-                    <button id="student-login" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md transition duration-200">
-                        Continue as Student
+                    <div class="flex items-center justify-between pt-1">
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="remember-me" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-800">
+                            <span class="ml-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">Remember email</span>
+                        </label>
+                    </div>
+                    <button type="submit" id="login-submit-btn"
+                            class="mt-auto w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 disabled:opacity-60">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
                     </button>
+                </form>
+            </div>
+
+            <!-- Student Card -->
+            <div class="auth-card bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 dark:shadow-black/30 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 shrink-0 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-100 dark:border-emerald-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-user-graduate text-xl text-emerald-600 dark:text-emerald-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Student Access</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">No password required</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                        Instantly browse all posted assignments, filter by subject, check due dates, and download PDFs directly to your phone or laptop.
+                    </p>
+
+                    <ul class="space-y-2.5 mb-8 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                        <li class="flex items-center gap-2.5">
+                            <i class="fas fa-check-circle text-emerald-500"></i>
+                            Search assignments in real time
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fas fa-check-circle text-emerald-500"></i>
+                            Filter by subject & due date
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fas fa-check-circle text-emerald-500"></i>
+                            One-tap PDF downloads
+                        </li>
+                    </ul>
                 </div>
+
+                <button id="student-login"
+                        class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                    <span>Continue as Student</span>
+                    <i class="fas fa-arrow-right text-xs"></i>
+                </button>
             </div>
         </div>
+    </main>
 
-        <div class="mt-8 text-center">
-            <button id="theme-toggle" class="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
-                <i class="fas fa-moon dark:hidden"></i>
-                <i class="fas fa-sun hidden dark:block"></i>
-            </button>
-        </div>
-    </div>
+    <footer class="py-5 text-center text-xs text-slate-500 dark:text-slate-500">
+        Homework Portal &bull; Fast, Responsive &amp; Simple
+    </footer>
 
     <script src="auth.js"></script>
     <script>
@@ -97,21 +159,18 @@
             const rememberMeCheckbox = document.getElementById('remember-me');
             const loginSubmitBtn = document.getElementById('login-submit-btn');
 
-            // Initialize theme
             if (localStorage.getItem('darkMode') === 'false') {
                 document.documentElement.classList.remove('dark');
             } else {
                 document.documentElement.classList.add('dark');
             }
 
-            // Pre-fill remembered email
             const savedEmail = localStorage.getItem('teacherEmail');
             if (savedEmail) {
                 teacherEmailInput.value = savedEmail;
                 rememberMeCheckbox.checked = true;
             }
 
-            // Handle teacher login
             teacherLoginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const email = teacherEmailInput.value.trim();
@@ -119,7 +178,7 @@
                 const rememberMe = rememberMeCheckbox.checked;
 
                 loginSubmitBtn.disabled = true;
-                loginSubmitBtn.textContent = 'Logging in...';
+                loginSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Signing in...</span>';
 
                 const result = await auth.login(email, password, rememberMe);
 
@@ -128,7 +187,7 @@
                 } else {
                     showAlert(result.message || 'Invalid email or password', 'error');
                     loginSubmitBtn.disabled = false;
-                    loginSubmitBtn.textContent = 'Login';
+                    loginSubmitBtn.innerHTML = '<span>Sign In</span><i class="fas fa-arrow-right text-xs"></i>';
                 }
             });
 
@@ -144,16 +203,16 @@
 
             function showAlert(message, type) {
                 const alert = document.createElement('div');
-                alert.className = `fixed top-4 right-4 px-4 py-2 rounded-md shadow-md text-white z-50 ${
-                    type === 'error' ? 'bg-red-500' : 'bg-green-500'
+                alert.className = `fixed top-4 right-4 left-4 sm:left-auto sm:max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white z-50 flex items-center gap-2.5 ${
+                    type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
                 }`;
-                alert.textContent = message;
+                alert.innerHTML = `<i class="fas ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
                 document.body.appendChild(alert);
 
                 setTimeout(() => {
                     alert.classList.add('opacity-0', 'transition-opacity', 'duration-300');
                     setTimeout(() => alert.remove(), 300);
-                }, 3000);
+                }, 3200);
             }
         });
     </script>
