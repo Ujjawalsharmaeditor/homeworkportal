@@ -5,121 +5,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Portal - Homework Upload</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        body { font-family: 'Inter', sans-serif; }
         .upload-zone {
-            border: 2px dashed #cbd5e0;
-            transition: all 0.3s;
+            border: 2px dashed #cbd5e1;
+            transition: all 0.2s ease;
         }
         .upload-zone.active {
-            border-color: #4299e1;
-            background-color: #ebf8ff;
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.08);
+        }
+        .dark .upload-zone {
+            border-color: #334155;
+        }
+        .dark .upload-zone.active {
+            border-color: #60a5fa;
+            background-color: rgba(59, 130, 246, 0.12);
+        }
+        .pdf-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .pdf-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
-        .dark .upload-zone {
-            border-color: #4a5568;
-        }
-        .dark .upload-zone.active {
-            border-color: #63b3ed;
-            background-color: #2d3748;
         }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-        <header class="flex justify-between items-center mb-8">
-            <div class="flex items-center space-x-2">
-                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">
-                    <i class="fas fa-chalkboard-teacher mr-2"></i>
-                    Teacher Portal
-                </h1>
-                <span class="text-lg text-gray-600 dark:text-gray-300">|</span>
-                <span id="teacher-name" class="text-lg font-medium text-gray-700 dark:text-gray-200"></span>
-            </div>
-            <div class="flex items-center space-x-4">
-                <button id="logout-btn" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition">
-                    Logout
-                </button>
-                <button id="theme-toggle" class="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
-                    <i class="fas fa-moon dark:hidden"></i>
-                    <i class="fas fa-sun hidden dark:block"></i>
-                </button>
-            </div>
-        </header>
-
-        <main class="space-y-8">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">
-                    <i class="fas fa-upload mr-2"></i>
-                    Upload Homework PDF
-                </h2>
-
-                <div id="upload-zone" class="upload-zone rounded-lg p-8 text-center cursor-pointer mb-4">
-                    <div class="upload-content">
-                        <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 mb-4"></i>
-                        <h3 class="text-lg font-medium text-gray-700 dark:text-gray-300">
-                            Drag & drop PDF files here
-                        </h3>
-                        <p class="text-gray-500 dark:text-gray-400">
-                            or click to browse files (Max 10MB each)
-                        </p>
-                        <input type="file" id="file-input" class="hidden" accept=".pdf" multiple>
-                    </div>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-chalkboard-teacher"></i>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Subject
-                        </label>
-                        <select id="subject" class="w-full px-3 py-2 rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            <option value="math">Mathematics</option>
-                            <option value="science">Science</option>
-                            <option value="history">History</option>
-                            <option value="english">English</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Due Date
-                        </label>
-                        <input type="date" id="due-date" class="w-full px-3 py-2 rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                    </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold truncate">Teacher Portal</h1>
+                    <p id="teacher-name" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[160px] sm:max-w-xs"></p>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white">
-                        <i class="fas fa-file-pdf mr-2"></i>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="theme-toggle" aria-label="Toggle theme"
+                        class="h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition">
+                    <i class="fas fa-moon dark:hidden text-sm"></i>
+                    <i class="fas fa-sun hidden dark:block text-sm"></i>
+                </button>
+                <button id="logout-btn"
+                        class="h-9 px-3 sm:px-4 bg-red-500/10 hover:bg-red-500 text-red-600 dark:text-red-400 hover:text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="hidden sm:inline">Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Responsive Grid: Stacked on Mobile/Tablet, Sidebar + List on Desktop -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Upload Panel -->
+        <section class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-6">
+            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <i class="fas fa-cloud-upload-alt text-blue-600 dark:text-blue-400"></i>
+                Upload Homework PDF
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 mb-4">
+                <div>
+                    <label for="subject" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                        Subject
+                    </label>
+                    <select id="subject" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition">
+                        <option value="math">Mathematics</option>
+                        <option value="science">Science</option>
+                        <option value="history">History</option>
+                        <option value="english">English</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="due-date" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                        Due Date
+                    </label>
+                    <input type="date" id="due-date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition">
+                </div>
+            </div>
+
+            <div id="upload-zone" class="upload-zone rounded-2xl p-6 sm:p-8 text-center cursor-pointer hover:border-blue-500/60 hover:bg-blue-50/40 dark:hover:bg-blue-500/5">
+                <div class="upload-content">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
+                        <i class="fas fa-file-arrow-up text-xl"></i>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200">
+                        Tap to browse or drag PDFs here
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        PDF only &bull; Max 10MB per file
+                    </p>
+                    <input type="file" id="file-input" class="hidden" accept=".pdf" multiple>
+                </div>
+            </div>
+        </section>
+
+        <!-- Uploaded Files List -->
+        <section class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <i class="fas fa-file-pdf text-red-500"></i>
                         Uploaded Homework
                     </h2>
-                    <div class="flex space-x-2">
-                        <input type="text" id="search-files" placeholder="Search..." class="px-3 py-1 rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                        <select id="filter-subject" class="px-3 py-1 rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                            <option value="all">All Subjects</option>
-                            <option value="math">Math</option>
-                            <option value="science">Science</option>
-                            <option value="history">History</option>
-                            <option value="english">English</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
+                    <p id="file-count" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Loading assignments...</p>
                 </div>
 
-                <div id="pdf-list" class="space-y-3">
-                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                        <p>Loading homework...</p>
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <div class="relative flex-1 sm:w-44">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-files" placeholder="Search..."
+                               class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition">
                     </div>
+                    <select id="filter-subject"
+                            class="w-full sm:w-36 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition">
+                        <option value="all">All Subjects</option>
+                        <option value="math">Math</option>
+                        <option value="science">Science</option>
+                        <option value="history">History</option>
+                        <option value="english">English</option>
+                        <option value="other">Other</option>
+                    </select>
                 </div>
             </div>
-        </main>
-    </div>
+
+            <div id="pdf-list" class="space-y-3">
+                <div class="text-center py-12 text-slate-500 dark:text-slate-400">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-3"></i>
+                    <p class="text-sm">Loading homework...</p>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <script src="auth.js"></script>
     <script src="teacher.js"></script>
